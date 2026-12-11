@@ -1,0 +1,43 @@
+- id: f1_live_telemetrie_wissen
+  alias: F1 – Live-telemetrie wissen na sessie
+  description: Wist na elke sessie de recorder-geschiedenis van de live F1 Sensor-entiteiten. Standen en uitslagen blijven staan.
+  mode: single
+  triggers:
+  - trigger: state
+    entity_id: sensor.f1_session_status
+    to: ended
+    for:
+      minutes: 15
+  - trigger: state
+    entity_id: sensor.f1_session_status
+    to: finalised
+    for:
+      hours: 2
+  actions:
+  - action: recorder.purge_entities
+    data:
+      keep_days: 0
+      entity_globs:
+      - sensor.f1_session_*
+      - sensor.f1_current_session
+      - sensor.f1_track_status
+      - sensor.f1_track_weather
+      - sensor.f1_race_lap_count
+      - sensor.f1_race_time_*
+      - sensor.f1_driver_positions
+      - sensor.f1_current_tyres
+      - sensor.f1_tyre_statistics
+      - sensor.f1_top_three_*
+      - sensor.f1_race_control
+      - sensor.f1_team_radio
+      - sensor.f1_pitstops
+      - sensor.f1_championship_prediction_*
+      - sensor.f1_favorite_driver
+      - sensor.f1_starting_grid
+      - sensor.f1_track_limits
+      - sensor.f1_investigations
+      - sensor.f1_straight_mode
+      - binary_sensor.f1_safety_car
+      - binary_sensor.f1_*incident*
+      - binary_sensor.f1_session_formation_start
+      - binary_sensor.f1_overtake_mode

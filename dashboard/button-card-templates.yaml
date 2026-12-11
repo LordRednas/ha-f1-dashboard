@@ -1,0 +1,57 @@
+# Zet dit op het hoogste niveau van je dashboard (naast `views:`).
+button_card_templates:
+  f1:
+    show_name: false
+    show_state: false
+    show_icon: false
+    tap_action:
+      action: none
+    hold_action:
+      action: none
+    variables:
+      h: |
+        [[[
+        const TC={mercedes:'#27F4D2',ferrari:'#E8002D',red_bull:'#3671C6',mclaren:'#FF8000',rb:'#6692FF',alpine:'#0093CC',haas:'#B6BABD',audi:'#F50537',williams:'#1868DB',aston_martin:'#229971',cadillac:'#9AA0A6',sauber:'#52E252',kick_sauber:'#52E252'};
+        const FL=[['Malaysia','my'],['Australia','au'],['Chin','cn'],['Japan','jp'],['Miami','us'],['Canad','ca'],['Monaco','mc'],['Barcelona','es'],['Austria','at'],['British','gb'],['Belgian','be'],['Hungar','hu'],['Dutch','nl'],['Italian','it'],['Emilia','it'],['Spanish','es'],['Madrid','es'],['Azerbaijan','az'],['Bahrain','bh'],['Saudi','sa'],['Singapore','sg'],['Las Vegas','us'],['United States','us'],['Mexic','mx'],['Brazil','br'],['Paulo','br'],['Qatar','qa'],['Abu Dhabi','ae']];
+        const A=(e)=>(states[e]||{attributes:{}}).attributes;
+        const races=A('sensor.f1_season_results').races||[];
+        const ds=A('sensor.f1_driver_standings').driver_standings||[];
+        const cs=A('sensor.f1_constructor_standings').constructor_standings||[];
+        const team={};
+        ds.forEach(d=>{team[d.Driver.code]=((d.Constructors||[])[0]||{}).constructorId});
+        races.forEach(r=>r.results.forEach(x=>{team[x.driver.code]=team[x.driver.code]||x.constructor.constructorId}));
+        return {
+         A, races, ds, cs, team,
+         tc:(id)=>TC[id]||'#888',
+         dc:(code)=>TC[team[code]]||'#888',
+         flag:(n)=>{const f=FL.find(x=>(n||'').includes(x[0]));return f?`https://flagcdn.com/w40/${f[1]}.png`:''},
+         short:(n)=>(n||'').replace(' Grand Prix','').replace(' in Malaysia',' (MY)'),
+         css:`<style>
+        .t{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:700;margin:0 0 10px}
+        .m{color:rgba(255,255,255,.5)}
+        .box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px}
+        .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+        .r{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .b{font-weight:700}
+        .pill{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:999px}
+        </style>`
+        };
+        ]]]
+    styles:
+      card:
+      - padding: 14px
+      - background: linear-gradient(160deg, rgba(34,34,46,.92), rgba(14,14,20,.94))
+      - border: 1px solid rgba(255,255,255,.08)
+      - border-radius: 18px
+      - color: '#fff'
+      - box-shadow: 0 8px 30px rgba(0,0,0,.35)
+      grid:
+      - grid-template-areas: '"c"'
+      - grid-template-columns: 1fr
+      custom_fields:
+        c:
+        - text-align: left
+        - width: 100%
+        - font-size: 13px
+        - white-space: normal

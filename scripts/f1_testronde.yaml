@@ -1,0 +1,41 @@
+f1_testronde:
+  alias: F1 testronde
+  icon: mdi:flag-checkered
+  mode: single
+  description: Speelt een nep-race af via input_select.f1_testvlag (±90 s) om banner en lampen te testen.
+  sequence:
+  - repeat:
+      for_each:
+      - vlag: Groen
+        s: 8
+      - vlag: Geel
+        s: 8
+      - vlag: Groen
+        s: 6
+      - vlag: SC
+        s: 8
+      - vlag: VSC
+        s: 8
+      - vlag: Groen
+        s: 6
+      - vlag: Geel
+        s: 6
+      - vlag: Rood
+        s: 10
+      - vlag: Groen
+        s: 8
+      - vlag: Finish
+        s: 10
+      sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.f1_testvlag
+        data:
+          option: '{{ repeat.item.vlag }}'
+      - delay:
+          seconds: '{{ repeat.item.s }}'
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.f1_testvlag
+    data:
+      option: Uit

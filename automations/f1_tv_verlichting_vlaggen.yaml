@@ -1,0 +1,124 @@
+# Pas LIGHTS aan naar je eigen lampen (light.tv_verlichting_links/rechts).
+- id: f1_tv_verlichting_vlaggen
+  alias: F1 – TV-verlichting volgt de vlaggen
+  description: Geel pulserend bij geel/SC/VSC, rood pulserend bij rood, 4 s groen bij groen; daarna terug naar de stand van daarvoor. Niet actief bij Geen spoilers.
+  mode: restart
+  triggers:
+  - trigger: state
+    entity_id: sensor.f1_vlag
+    to:
+    - rood
+    - geel
+    - sc
+    - vsc
+    - groen
+    id: vlag
+  - trigger: state
+    entity_id: sensor.f1_vlag
+    not_to:
+    - rood
+    - geel
+    - sc
+    - vsc
+    - groen
+    id: terug
+  conditions:
+  - condition: or
+    conditions:
+    - condition: trigger
+      id: terug
+    - condition: state
+      entity_id: switch.f1_no_spoiler_mode
+      state: 'off'
+  actions:
+  - variables:
+      kleur: '{% set v = trigger.to_state.state %}{{ [255, 0, 0] if v == ''rood'' else ([0, 255, 60] if v == ''groen'' else [255, 190, 0]) }}'
+  - if:
+    - condition: trigger
+      id: terug
+    then:
+    - if:
+      - condition: state
+        entity_id: input_boolean.f1_vlaglampen_actief
+        state: 'on'
+      then:
+      - action: scene.turn_on
+        target:
+          entity_id: scene.f1_tv_voor_vlag
+        data:
+          transition: 1
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.f1_vlaglampen_actief
+    - stop: Terug naar normaal
+  - if:
+    - condition: state
+      entity_id: input_boolean.f1_vlaglampen_actief
+      state: 'off'
+    then:
+    - action: scene.create
+      data:
+        scene_id: f1_tv_voor_vlag
+        snapshot_entities:
+        - light.tv_verlichting_links
+        - light.tv_verlichting_rechts
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.f1_vlaglampen_actief
+  - if:
+    - condition: state
+      entity_id: sensor.f1_vlag
+      state: groen
+    then:
+    - action: light.turn_on
+      target:
+        entity_id:
+        - light.tv_verlichting_links
+        - light.tv_verlichting_rechts
+      data:
+        rgb_color: '{{ kleur }}'
+        brightness: 255
+        transition: 0.5
+    - delay:
+        seconds: 4
+    - action: scene.turn_on
+      target:
+        entity_id: scene.f1_tv_voor_vlag
+      data:
+        transition: 2
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.f1_vlaglampen_actief
+    - stop: Groen getoond
+  - repeat:
+      while:
+      - condition: state
+        entity_id: sensor.f1_vlag
+        state:
+        - rood
+        - geel
+        - sc
+        - vsc
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id:
+          - light.tv_verlichting_links
+          - light.tv_verlichting_rechts
+        data:
+          rgb_color: '{{ kleur }}'
+          brightness: 255
+          transition: 0.8
+      - delay:
+          milliseconds: 1000
+      - action: light.turn_on
+        target:
+          entity_id:
+          - light.tv_verlichting_links
+          - light.tv_verlichting_rechts
+        data:
+          rgb_color: '{{ kleur }}'
+          brightness: 50
+          transition: 0.8
+      - delay:
+          milliseconds: 1000

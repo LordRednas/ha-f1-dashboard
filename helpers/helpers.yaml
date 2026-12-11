@@ -1,0 +1,45 @@
+# Helpers. Kan ook via Instellingen → Apparaten & diensten → Helpers (UI).
+# sensor.f1_vlag: geen | groen | geel | sc | vsc | rood | finish
+input_select:
+  f1_testvlag:
+    name: F1 testvlag
+    icon: mdi:flag-variant
+    initial: Uit
+    options:
+    - Uit
+    - Groen
+    - Geel
+    - SC
+    - VSC
+    - Rood
+    - Finish
+input_boolean:
+  f1_vlaglampen_actief:
+    name: F1 vlaglampen actief
+    icon: mdi:lightbulb-alert
+input_text:
+  f1_replay_scan:
+    name: F1 replay scan
+    icon: mdi:magnify-scan
+    max: 255
+template:
+- sensor:
+  - name: F1 vlag
+    unique_id: f1_vlag
+    icon: mdi:flag
+    state: |
+      {% set t = states('input_select.f1_testvlag') %}
+      {% if t not in ['Uit','unknown','unavailable'] %}
+        {{ {'Groen':'groen','Geel':'geel','SC':'sc','VSC':'vsc','Rood':'rood','Finish':'finish'}[t] }}
+      {% else %}
+        {% set s = states('sensor.f1_track_status') | upper %}
+        {% set ss = states('sensor.f1_session_status') %}
+        {% if ss in ['finished','finalised'] %}finish
+        {% elif ss not in ['live','suspended'] %}geen
+        {% elif s == 'RED' or ss == 'suspended' %}rood
+        {% elif s == 'SC' or (is_state('binary_sensor.f1_safety_car','on') and s != 'VSC') %}sc
+        {% elif s in ['VSC','VSC_ENDING'] %}vsc
+        {% elif s == 'YELLOW' %}geel
+        {% elif s in ['CLEAR','GREEN'] %}groen
+        {% else %}geen{% endif %}
+      {% endif %}

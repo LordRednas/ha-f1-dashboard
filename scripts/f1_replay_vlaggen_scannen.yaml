@@ -1,0 +1,56 @@
+f1_replay_vlaggen_scannen:
+  alias: F1 replay vlaggen scannen
+  icon: mdi:magnify-scan
+  mode: single
+  description: Springt door een geladen replay (per 60 s) en schrijft vlagwissels als 'minuut:vlag' naar input_text.f1_replay_scan.
+  sequence:
+  - action: automation.turn_off
+    target:
+      entity_id: automation.f1_tv_verlichting_volgt_de_vlaggen
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.f1_replay_scan
+    data:
+      value: ''
+  - action: button.press
+    target:
+      entity_id: button.f1_replay_play
+  - variables:
+      totaal: '{{ state_attr(''media_player.f1_replay_player'',''playback_total_s'') | int(6000) }}'
+      log: ''
+      vorige: x
+  - repeat:
+      for_each: '{{ range(0, totaal, 60) | list }}'
+      sequence:
+      - action: media_player.media_seek
+        target:
+          entity_id: media_player.f1_replay_player
+        data:
+          seek_position: '{{ repeat.item }}'
+      - delay:
+          seconds: 2
+      - variables:
+          nu: '{{ states(''sensor.f1_vlag'') }}'
+      - if:
+        - condition: template
+          value_template: '{{ nu != vorige }}'
+        then:
+        - variables:
+            log: '{{ log ~ (repeat.item // 60) ~ '':'' ~ nu ~ '' '' }}'
+            vorige: '{{ nu }}'
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.f1_replay_scan
+    data:
+      value: '{{ log[:255] }}'
+  - action: button.press
+    target:
+      entity_id: button.f1_replay_pause
+  - action: media_player.media_seek
+    target:
+      entity_id: media_player.f1_replay_player
+    data:
+      seek_position: 0
+  - action: automation.turn_on
+    target:
+      entity_id: automation.f1_tv_verlichting_volgt_de_vlaggen
