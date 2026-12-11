@@ -2,11 +2,9 @@
 
 Een Formule 1-dashboard voor Home Assistant met:
 
-- een **kalender** met alle winnaars van het seizoen
-- **WK-stand** en een **titelstrijdgrafiek**
-- **seizoensstatistieken**
-- **live timing tijdens elke sessie**, in een blok dat alleen verschijnt als er een sessie bezig is
-- een **vlagbanner**
+- een **overzichtstab** met kalender, countdown, startgrid, WK-podium en je favoriete coureur
+- een **Live-tab** met timing, baankaart, race control en een **vlagbanner**
+- een **analysetab** met standen, grafieken, sprints en FIA-documenten
 - **tv-verlichting die meekleurt met de vlaggen**
 
 Na elke sessie wordt de live-telemetrie automatisch uit de database gewist, zodat die niet volloopt.
@@ -19,22 +17,41 @@ Gebouwd op de [F1 Sensor](https://github.com/Nicxe/f1_sensor)-integratie van Nic
 
 ## ✨ Wat zit erin
 
-### Seizoen & standen
+Het dashboard bestaat uit **drie tabs**:
+
+| Tab | Wanneer | Wat |
+|---|---|---|
+| 🏎️ **F1** | dagelijks | kalender met winnaars, volgende race met countdown, raceweekend (weer + startgrid), WK-podium, favoriete coureur en de laatste race |
+| 📡 **Live** | tijdens een sessie | vlagbanner, live timing, race control, strategie, baankaart, banden en pitstops, straffen, track limits |
+| 📊 **Stand & analyse** | na de race | coureurs en constructeurs, titelstrijd, constructeursverloop, positieverloop per ronde, seizoensstatistieken, teamgenoten, sprints, FIA-documenten |
+
+### 🏎️ F1: overzicht
 | | |
 |---|---|
 | **Kalender** | Alle races met vlag en winnaar (in teamkleur), plus de volgende race in het rood |
 | **Volgende race** | Gloeiende circuitkaart, countdown, alle sessietijden en de lokale tijd op het circuit |
+| **Startgrid** | Verspringende startopstelling zoals op het circuit, met startnummers in teamkleur en gridstraffen (▼/▲). Is de kaart smal, zoals op een telefoon, dan staat alles netjes onder elkaar |
 | **WK-podium** | Top 3 met startnummer in teamkleur en een kampioensmelding als het WK beslist is |
-| **Titelstrijd** | Grafiek met de punten per ronde van de top 6 |
-| **Seizoen in cijfers** | Zeges, podiums, poles, gemiddelde finishpositie en uitvalbeurten |
-| **Teamgenoten** | Wie finisht het vaakst vóór zijn teamgenoot? |
-| **Coureurs & constructeurs** | Volledige stand. Nederlandse coureurs worden oranje uitgelicht 🇳🇱 |
+| **Favoriete coureur** | Zeges, podiums, poles, gemiddelde finish, de laatste 6 races en het duel met de teamgenoot (standaard Verstappen, aan te passen via `const code='VER'`) |
 | **Laatste race** | Podium plus P4 t/m P10 met tijdsverschillen |
 
-![Standen](images/dashboard-standen.jpg)
+![Dashboard-overzicht](images/dashboard-overzicht.jpg)
 
-### Live tijdens een sessie
-Het live-blok verschijnt alleen als `sensor.f1_session_status` op `pre`, `live`, `suspended` of `break` staat. Het gebruikt de officiële `custom:f1-sensor-card` met de modules **timing**, **race control** en **strategie**.
+### 📊 Stand & analyse
+| | |
+|---|---|
+| **Coureurs & constructeurs** | Volledige stand. Nederlandse coureurs worden oranje uitgelicht 🇳🇱 |
+| **Titelstrijd** | Grafiek met de punten per ronde van de top 6, inclusief sprintpunten |
+| **Constructeurs & positieverloop** | De officiële F1 Sensor-grafieken: punten per ronde en wie wie inhaalde, per race te kiezen |
+| **Seizoen in cijfers** | Zeges, podiums, poles, gemiddelde finishpositie en uitvalbeurten |
+| **Teamgenoten** | Wie finisht het vaakst vóór zijn teamgenoot? |
+| **Sprints** | Top 3 van elke sprint en wie de meeste sprintpunten haalde |
+| **FIA-documenten** | Alle beslissingen en documenten van het laatste raceweekend, tik erop voor de pdf |
+
+![Stand & analyse](images/dashboard-standen.jpg)
+
+### 📡 Live tijdens een sessie
+De live-onderdelen verschijnen alleen als `sensor.f1_session_status` op `pre`, `live`, `suspended` of `break` staat. Is er geen sessie, dan toont de Live-tab de countdown naar de volgende sessie en de testknoppen.
 
 ![Live timing met groene vlag](images/live-timing-groen.jpg)
 
@@ -77,13 +94,13 @@ De automatisering `F1 – Live-telemetrie wissen na sessie` wist 15 minuten na h
 
 1. **F1 Sensor instellen.** Ga naar Instellingen → Apparaten & diensten → F1 Sensor → Configureren.
    - Vink **"Live F1 API inschakelen"** aan. Zonder dit vinkje komt er geen live data binnen.
-   - Zet de sensoren aan die je wilt gebruiken. Nodig zijn in elk geval: *Session status, Track status, Safety car, Race lap count, Current session, Driver positions, Race control, Season results, Driver/Constructor standings, Last race results, Next race* en *Current season*.
+   - Zet de sensoren aan die je wilt gebruiken. Nodig zijn in elk geval: *Session status, Track status, Safety car, Race lap count, Current session, Driver list, Driver positions, Current tyres, Race control, Investigations, Track limits, Starting grid, Track weather, Season results, Sprint results, Driver/Constructor standings, Driver/Constructor points progression, Lap position progression, FIA decisions, Last race results, Next race* en *Current season*.
 2. **Helpers aanmaken.** Neem [`helpers/helpers.yaml`](helpers/helpers.yaml) over, of maak ze aan via de UI.
 3. **Automatiseringen en scripts** uit [`automations/`](automations) en [`scripts/`](scripts) toevoegen.
    - Pas de lampen in `f1_tv_verlichting_vlaggen.yaml` aan naar je eigen lampen.
 4. **Dashboard.** Open je dashboard en ga naar ✏️ → ⋮ → *Raw configuration editor*.
    - Zet de inhoud van [`dashboard/button-card-templates.yaml`](dashboard/button-card-templates.yaml) op het hoogste niveau, naast `views:`.
-   - Voeg de view uit [`dashboard/f1-view.yaml`](dashboard/f1-view.yaml) toe onder `views:`.
+   - Voeg de drie views uit [`dashboard/f1-view.yaml`](dashboard/f1-view.yaml) toe onder `views:`.
    - Gebruik je geen thema "Frosted Glass Dark Lite", haal dan de regel `theme:` weg of vervang hem door je eigen thema.
 
 ---
@@ -108,8 +125,8 @@ Voorbeeld van een scan, Azerbeidzjan 2026:
 
 ```
 dashboard/
-  f1-view.yaml                 # de F1-view (sections, 3 kolommen)
-  f1-view.json                 # dezelfde view + templates als JSON
+  f1-view.yaml                 # drie views: F1, Live, Stand & analyse
+  f1-view.json                 # dezelfde views + templates als JSON
   button-card-templates.yaml   # gedeelde stijl en helpers (teamkleuren, vlaggen)
 helpers/helpers.yaml           # testvlag, vlaglampen-status, scan-tekst, sensor.f1_vlag
 automations/

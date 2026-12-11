@@ -1,352 +1,707 @@
 {
- "view": {
-  "title": "F1",
-  "path": "f1",
-  "icon": "mdi:racing-helmet",
-  "type": "sections",
-  "max_columns": 3,
-  "theme": "Frosted Glass Dark Lite",
-  "sections": [
-   {
-    "type": "grid",
-    "column_span": 3,
-    "visibility": [
-     {
-      "condition": "state",
-      "entity": "sensor.f1_vlag",
-      "state_not": [
-       "geen",
-       "unknown",
-       "unavailable"
-      ]
-     }
-    ],
-    "cards": [
-     {
-      "type": "custom:button-card",
-      "entity": "sensor.f1_vlag",
-      "show_name": false,
-      "show_state": false,
-      "show_icon": false,
-      "tap_action": {
-       "action": "none"
-      },
-      "grid_options": {
-       "columns": "full"
-      },
-      "styles": {
-       "card": [
-        {
-         "padding": "0"
-        },
-        {
-         "border-radius": "18px"
-        },
-        {
-         "overflow": "hidden"
-        },
-        {
-         "border": "none"
+ "views": [
+  {
+   "title": "F1",
+   "path": "f1",
+   "icon": "mdi:racing-helmet",
+   "type": "sections",
+   "max_columns": 3,
+   "theme": "Frosted Glass Dark Lite",
+   "sections": [
+    {
+     "type": "grid",
+     "column_span": 3,
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "sensor.f1_vlag",
+       "state_not": [
+        "geen",
+        "unknown",
+        "unavailable"
+       ]
+      }
+     ],
+     "cards": [
+      {
+       "type": "custom:button-card",
+       "entity": "sensor.f1_vlag",
+       "show_name": false,
+       "show_state": false,
+       "show_icon": false,
+       "tap_action": {
+        "action": "none"
+       },
+       "grid_options": {
+        "columns": "full"
+       },
+       "styles": {
+        "card": [
+         {
+          "padding": "0"
+         },
+         {
+          "border-radius": "18px"
+         },
+         {
+          "overflow": "hidden"
+         },
+         {
+          "border": "none"
+         }
+        ],
+        "grid": [
+         {
+          "grid-template-areas": "\"c\""
+         }
+        ],
+        "custom_fields": {
+         "c": [
+          {
+           "width": "100%"
+          }
+         ]
         }
-       ],
-       "grid": [
+       },
+       "custom_fields": {
+        "c": "[[[ const M={geel:['🟡 GELE VLAG','#f5c400','#111'],sc:['🚨 SAFETY CAR · GELE VLAGGEN','#f5c400','#111'],vsc:['⚠️ VIRTUAL SAFETY CAR · GELE VLAGGEN','#f5c400','#111'],rood:['🔴 RODE VLAG · RACE STILGELEGD','#e10600','#fff'],groen:['🟢 GROENE VLAG · RACEN!','#00a651','#fff'],finish:['🏁 FINISH','#111','#fff']}; const m=M[entity.state]||['—','#333','#fff']; const test=states['input_select.f1_testvlag']&&states['input_select.f1_testvlag'].state!=='Uit'; const lap=states['sensor.f1_race_lap_count']; const lapTxt=lap&&!isNaN(parseInt(lap.state))?` · ronde ${lap.state}${lap.attributes.total_laps?'/'+lap.attributes.total_laps:''}`:''; const bg=entity.state==='finish'?'repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0/28px 28px':m[1]; const pulse=['rood','sc','vsc','geel'].includes(entity.state); return `<style>@keyframes f1p{0%,100%{opacity:1}50%{opacity:.55}}</style><div style=\"background:${bg};padding:16px 20px;display:flex;align-items:center;justify-content:space-between;${pulse?'animation:f1p 1.4s ease-in-out infinite;':''}\"><span style=\"font-size:22px;font-weight:900;letter-spacing:2px;color:${m[2]};${entity.state==='finish'?'background:#111;padding:4px 12px;border-radius:8px;':''}\">${m[0]}${lapTxt}</span>${test?'<span style=\"font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:999px\">TEST</span>':''}</div>`; ]]]"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "column_span": 3,
+     "cards": [
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst n=h.A('sensor.f1_next_race');\nlet tiles=[];\nif(n.race_name){tiles.push(`<div style=\"min-width:74px;text-align:center;padding:8px 6px;border-radius:12px;background:linear-gradient(180deg,#8b0d14,#3a0508);border:1px solid #e10600\">\n <div style=\"font-size:9px;font-weight:800;letter-spacing:1px\">VOLGENDE</div>\n <img src=\"${n.country_flag_url||h.flag(n.race_name)}\" style=\"width:24px;height:16px;object-fit:cover;border-radius:2px;margin:5px 0 3px\">\n <div style=\"font-size:10px\">${h.short(n.race_name)}</div>\n <div style=\"font-size:10px\" class=\"m\">R${n.round} · ${n.season}</div></div>`);}\n[...h.races].reverse().forEach(r=>{\n const w=r.results.find(x=>x.position==='1')||{driver:{code:'?'},constructor:{}};\n tiles.push(`<div style=\"min-width:74px;text-align:center;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)\">\n <div style=\"font-size:9px\" class=\"m\">R${r.round}</div>\n <img src=\"${h.flag(r.race_name)}\" style=\"width:24px;height:16px;object-fit:cover;border-radius:2px;margin:5px 0 3px\">\n <div style=\"font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px\">${h.short(r.race_name)}</div>\n <div style=\"font-size:11px;font-weight:800;color:${h.tc(w.constructor.constructorId)}\">${w.driver.code}</div></div>`);\n});\nreturn h.css+`<div class=\"t\">Kalender ${h.ds.length?h.A('sensor.f1_driver_standings').season:''} · winnaars</div>\n<div style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px\">${tiles.join('')}</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Race",
+       "icon": "mdi:flag-checkered",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_next_race",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst a=h.A('sensor.f1_next_race');\nif(!a.race_name) return h.css+'<div class=\"t\">Volgende race</div>Geen data';\nconst S=[['first_practice_start','VT1'],['second_practice_start','VT2'],['third_practice_start','VT3'],['sprint_qualifying_start','Sprintkwali'],['sprint_start','Sprint'],['qualifying_start','Kwalificatie'],['race_start','Race']];\nconst now=Date.now();\nlet nxt=null;\nS.forEach(([k,l])=>{if(a[k]){const t=new Date(a[k]).getTime(); if(t+7200000>now && (!nxt||t<nxt.t)) nxt={l,t};}});\nlet cd='—';\nif(nxt){const d=nxt.t-now; if(d<=0) cd='<span style=\"color:#ff2d2d\">● LIVE</span>'; else {const D=Math.floor(d/864e5),U=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4); cd=(D?D+'d ':'')+U+'u '+M+'m';}}\nconst fmt=(v)=>new Date(v).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});\nconst rows=S.filter(([k])=>a[k]).map(([k,l])=>{const past=new Date(a[k]).getTime()+7200000<now;const isN=nxt&&nxt.l===l;\n return `<div class=\"r\" style=\"padding:7px 10px;border-radius:10px;margin-top:6px;${isN?'background:rgba(225,6,0,.18);border:1px solid rgba(225,6,0,.6)':'background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)'};${past?'opacity:.4;text-decoration:line-through':''}\"><span class=\"b\">${l}</span><span>${fmt(a[k])}</span></div>`}).join('');\nconst est=a.race_start_estimated?' <span class=\"m\">(verwacht)</span>':'';\nreturn h.css+`<div class=\"r\"><div class=\"t\" style=\"margin:0\">Ronde ${a.round} · ${a.season}</div><span class=\"pill\" style=\"background:#e10600\">VOLGENDE RACE</span></div>\n<div style=\"display:flex;align-items:center;gap:10px;margin:10px 0 2px\"><img src=\"${a.country_flag_url}\" style=\"width:34px;height:22px;object-fit:cover;border-radius:3px\">\n<div><div style=\"font-size:22px;font-weight:800;line-height:1.1\">${a.race_name.replace('Grand Prix','GP')}</div><div class=\"m\" style=\"font-size:11px\">${a.circuit_name} · ${a.circuit_locality}</div></div></div>\n<div style=\"display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:8px;margin:6px 0\">\n <img src=\"${a.circuit_outline_url}\" style=\"width:100%;max-height:150px;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 0 6px #e10600) drop-shadow(0 0 2px #e10600)\">\n <div><div class=\"t\" style=\"margin:0 0 4px\">Start ${nxt?nxt.l:''}</div><div style=\"font-size:28px;font-weight:900;color:#ff2d2d;line-height:1.05\">${cd}</div>\n <div class=\"m\" style=\"font-size:11px;margin-top:4px\">${a.scheduled_laps?a.scheduled_laps+' ronden':'? ronden'}${est}</div></div></div>\n${rows}\n<div class=\"m\" style=\"font-size:11px;margin-top:8px\">Lokale tijd circuit: ${new Date(a.race_start).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:a.circuit_timezone||'UTC'})}</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       },
+       "triggers_update": "all"
+      },
+      {
+       "type": "tile",
+       "entity": "switch.f1_no_spoiler_mode",
+       "name": "Geen spoilers",
+       "icon": "mdi:eye-off",
+       "grid_options": {
+        "columns": "full"
+       },
+       "features": [
         {
-         "grid-template-areas": "\"c\""
+         "type": "toggle"
         }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "script.start_f1tv_shield",
+       "name": "F1TV op Shield",
+       "icon": "mdi:television-play",
+       "grid_options": {
+        "columns": "full"
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.start_f1tv_shield"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Raceweekend",
+       "icon": "mdi:weather-partly-cloudy",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "custom:f1-weather-card",
+       "weather_entity": "sensor.f1_weather",
+       "track_weather_entity": "sensor.f1_track_weather",
+       "next_race_entity": "sensor.f1_next_race",
+       "session_status_entity": "sensor.f1_session_status",
+       "prefer_live_weather": true,
+       "show_header": true,
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_starting_grid",
+       "grid_options": {
+        "columns": "full"
+       },
+       "triggers_update": [
+        "sensor.f1_starting_grid",
+        "sensor.f1_driver_list"
        ],
        "custom_fields": {
-        "c": [
+        "c": "[[[ const h=variables.h; const G=h.A('sensor.f1_starting_grid'); const grid=(G.grid||[]).slice().sort((a,b)=>a.grid_position-b.grid_position);\nif(!grid.length) return h.css+'<div class=\"t\">Startgrid</div><div class=\"m\">Nog geen startgrid bekend</div>';\nconst DL=h.A('sensor.f1_driver_list').drivers||[];\nconst qt=grid.map(x=>x.qualifying_time_secs).filter(v=>v!=null); const pole=qt.length?Math.min(...qt):null;\nconst slot=(x)=>{const dl=DL.find(d=>d.racing_number===x.racing_number)||{}; const c=x.team_color||'#888'; const p=x.grid_position;\n const gap=(x.qualifying_time_secs!=null&&pole!=null)?(x.qualifying_time_secs===pole?'POLE':'+'+(x.qualifying_time_secs-pole).toFixed(3)):'';\n const d=x.grid_delta; const pen=d?`<span class=\"pill\" style=\"background:${d>0?'#e10600':'#00a651'};color:#fff;margin-left:4px\">${d>0?'▼'+d:'▲'+(-d)}</span>`:'';\n const podium=p===1?'#ffd34d':p===2?'#e6e6e6':p===3?'#e0904d':'rgba(255,255,255,.55)';\n return `<div style=\"position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,${c}33,rgba(255,255,255,.03));border:1px solid ${c}66;border-left:4px solid ${c}\">\n <div style=\"font-size:18px;font-weight:900;width:22px;text-align:center;color:${podium}\">${p}</div>\n <div style=\"width:38px;height:38px;flex:none;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 35% 30%,#fff3,transparent 45%),${c};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;text-shadow:0 1px 2px #0009;box-shadow:0 0 10px ${c}88\">${x.racing_number}</div>\n <div style=\"min-width:0;flex:1\"><div class=\"b\" style=\"font-size:14px;letter-spacing:1px\">${x.tla||dl.tla||''}${pen}</div><div class=\"m\" style=\"font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">${dl.last_name||x.driver_name||''} · ${x.team_name||''}</div></div>\n ${x.qualifying_time?`<div style=\"text-align:right;font-size:11px\"><div class=\"b\">${x.qualifying_time}</div><div class=\"m\">${gap}</div></div>`:''}</div>`;};\nconst L=grid.filter(x=>x.grid_position%2===1).map(slot).join(''); const R=grid.filter(x=>x.grid_position%2===0).map(slot).join('');\nconst st=(G.status||'').toUpperCase();\nreturn h.css+`<div class=\"r\"><div class=\"t\" style=\"margin:0\">Startgrid · ${(G.meeting_name||'').replace('Grand Prix','GP')} · ${G.target_session_name||''}</div>${st?`<span class=\"pill\" style=\"background:${st==='CONFIRMED'?'#00a651':'#f5c400'};color:${st==='CONFIRMED'?'#fff':'#111'}\">${st==='CONFIRMED'?'DEFINITIEF':'VOORLOPIG'}</span>`:''}</div>\n<style>.gm{display:none}@container (max-width:600px){.gd{display:none!important}.gm{display:flex!important}}</style><div style=\"container-type:inline-size\"><div class=\"gd\" style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px\">\n<div style=\"display:flex;flex-direction:column;gap:14px\">${L}</div><div style=\"display:flex;flex-direction:column;gap:14px;margin-top:26px\">${R}</div></div><div class=\"gm\" style=\"flex-direction:column;gap:6px;margin-top:10px\">${grid.map(slot).join('')}</div></div>\n<div class=\"m\" style=\"font-size:10px;margin-top:8px;text-align:center\">▼/▲ = plaatsen verschoven t.o.v. kwalificatie (gridstraf)</div>`;\n ]]]"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "WK & favoriet",
+       "icon": "mdi:trophy",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst d=h.ds; if(d.length<3) return h.css+'<div class=\"t\">Wereldkampioenschap</div>Geen stand';\nconst total=parseInt((states['sensor.f1_current_season']||{}).state)||0;\nconst left=Math.max(total-h.races.length,0);\nconst maxPts=left*25;\nconst lead=parseFloat(d[0].points)-parseFloat(d[1].points);\nconst col=(i,hgt)=>{const x=d[i];const c=h.dc(x.Driver.code);\n return `<div style=\"flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end\">\n <div style=\"width:54px;height:54px;border-radius:50%;border:2px solid ${c};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;background:rgba(0,0,0,.35);margin-bottom:6px;box-shadow:0 0 14px ${c}66\">${x.Driver.permanentNumber||x.Driver.code}</div>\n <div style=\"width:100%;height:${hgt}px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,${c},${c}55);display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 3px rgba(0,0,0,.6)\">\n <div style=\"font-size:24px;font-weight:900\">${i+1}</div><div style=\"font-size:11px;font-weight:800;text-transform:uppercase\">${x.Driver.familyName}</div><div style=\"font-size:11px\">${x.points} pnt</div></div></div>`;};\nconst msg = left===0 ? `🏆 <b>${d[0].Driver.givenName} ${d[0].Driver.familyName}</b> is wereldkampioen! Voorsprong ${lead} pnt.`\n : (lead>maxPts ? `🏆 <b>${d[0].Driver.familyName}</b> is wereldkampioen! Nog ${left} races, max ${maxPts} pnt te verdienen.`\n : `${d[0].Driver.familyName} leidt met ${lead} pnt · nog ${left} races (max ${maxPts} pnt).`);\nreturn h.css+`<div class=\"t\">Wereldkampioenschap ${h.A('sensor.f1_driver_standings').season||''}</div>\n<div style=\"display:flex;gap:8px;align-items:flex-end;height:200px\">${col(1,95)}${col(0,125)}${col(2,80)}</div>\n<div style=\"margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,200,0,.08);border:1px solid rgba(255,200,0,.35);font-size:12px\">${msg}</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "grid_options": {
+        "columns": "full"
+       },
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; const code='VER';\nconst d=h.ds.find(x=>x.Driver.code===code); if(!d) return h.css+'<div class=\"t\">Favoriet</div>Geen data';\nconst c=h.dc(code); const res=h.races.map(r=>({r,x:r.results.find(e=>e.driver.code===code)})).filter(o=>o.x);\nlet w=0,p=0,pole=0,dnf=0,sum=0,n=0,best=99; res.forEach(({x})=>{const q=parseInt(x.position); if(q===1)w++; if(q<=3)p++; if(x.grid==='1')pole++; if(['Retired','Did not start','Disqualified'].includes(x.status))dnf++; else {sum+=q;n++;best=Math.min(best,q);}});\nconst tm=(d.Constructors[0]||{}).constructorId; let mate=null,mw=0,ml=0;\nres.forEach(({r,x})=>{const o=r.results.find(e=>e.constructor.constructorId===tm&&e.driver.code!==code); if(o){mate=o.driver.code; parseInt(x.position)<parseInt(o.position)?mw++:ml++;}});\nconst chip=(o)=>{const q=parseInt(o.x.position);const out=['Retired','Did not start','Disqualified'].includes(o.x.status);const bg=out?'#e10600':q===1?'#ffd34d':q===2?'#e6e6e6':q===3?'#e0904d':'rgba(255,255,255,.12)';const fg=(q<=3&&!out)?'#111':'#fff';\n return `<div style=\"text-align:center\"><img src=\"${h.flag(o.r.race_name)}\" style=\"width:20px;height:13px;border-radius:2px;object-fit:cover\"><div style=\"margin-top:4px;background:${bg};color:${fg};font-weight:800;border-radius:8px;padding:5px 0;font-size:13px\">${out?'DNF':'P'+q}</div></div>`;};\nconst last=res.slice(-6).map(chip).join('');\nconst stat=(l,v)=>`<div class=\"box\" style=\"text-align:center;padding:8px\"><div style=\"font-size:20px;font-weight:900\">${v}</div><div class=\"m\" style=\"font-size:10px;text-transform:uppercase;letter-spacing:1px\">${l}</div></div>`;\nreturn h.css+`<div style=\"display:flex;align-items:center;gap:14px\">\n<div style=\"width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 30%,${c},${c}55);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;box-shadow:0 0 22px ${c}88;border:3px solid rgba(255,255,255,.25)\">${d.Driver.permanentNumber}</div>\n<div><div class=\"t\" style=\"margin:0\">Favoriet · <img src=\"https://flagcdn.com/w40/nl.png\" style=\"width:14px;height:10px;vertical-align:middle;border-radius:2px\"></div><div style=\"font-size:22px;font-weight:900;line-height:1.1\">${d.Driver.givenName} ${d.Driver.familyName.toUpperCase()}</div><div class=\"m\">${(d.Constructors[0]||{}).name} · P${d.position} · ${d.points} pnt</div></div></div>\n<div class=\"g3\" style=\"margin-top:12px\">${stat('Zeges',w)}${stat('Podiums',p)}${stat('Poles',pole)}${stat('Gem. finish',n?'P'+(sum/n).toFixed(1):'–')}${stat('Beste',best<99?'P'+best:'–')}${stat('Uitvallers',dnf)}</div>\n<div class=\"t\" style=\"margin:14px 0 6px\">Laatste 6 races</div><div style=\"display:grid;grid-template-columns:repeat(6,1fr);gap:6px\">${last}</div>\n${mate?`<div class=\"t\" style=\"margin:14px 0 6px\">Duel met teamgenoot</div><div class=\"r\"><span class=\"b\">${code} ${mw}</span><div style=\"flex:1;height:10px;border-radius:5px;background:${c}44;overflow:hidden;margin:0 8px\"><div style=\"height:10px;width:${mw/(mw+ml||1)*100}%;background:${c}\"></div></div><span class=\"b\">${ml} ${mate}</span></div>`:''}`; ]]]"
+       }
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst a=h.A('sensor.f1_last_race_results');const res=a.results||[];\nif(!res.length) return h.css+'<div class=\"t\">Laatste race</div>Geen data';\nconst p=i=>res[i];const col=(i,hgt)=>{const x=p(i);const c=h.tc(x.constructor.constructorId);\n return `<div style=\"flex:1;text-align:center\"><div class=\"b\" style=\"font-size:14px\">${x.driver.code}</div><div class=\"m\" style=\"font-size:9px;margin-bottom:4px\">${x.constructor.name}</div>\n <div style=\"height:${hgt}px;border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,${c},${c}66);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900\">${i+1}</div></div>`;};\nconst rest=res.slice(3,10).map(x=>`<div class=\"r\" style=\"font-size:12px;margin-top:5px\"><span style=\"display:flex;gap:8px;align-items:center\"><span class=\"m\" style=\"width:16px\">${x.position}</span><span style=\"width:3px;height:14px;background:${h.tc(x.constructor.constructorId)}\"></span>${x.driver.familyName}</span><span class=\"m\">${x.time||x.status}</span></div>`).join('');\nreturn h.css+`<div class=\"t\">Laatste race · ${(a.race_name||'').replace('Grand Prix','GP')}</div>\n<div style=\"display:flex;gap:8px;align-items:flex-end\">${col(1,62)}${col(0,82)}${col(2,48)}</div>\n<div style=\"margin-top:8px\">${rest}</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Live",
+   "path": "f1-live",
+   "icon": "mdi:access-point",
+   "type": "sections",
+   "max_columns": 3,
+   "theme": "Frosted Glass Dark Lite",
+   "sections": [
+    {
+     "type": "grid",
+     "column_span": 3,
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "sensor.f1_vlag",
+       "state_not": [
+        "geen",
+        "unknown",
+        "unavailable"
+       ]
+      }
+     ],
+     "cards": [
+      {
+       "type": "custom:button-card",
+       "entity": "sensor.f1_vlag",
+       "show_name": false,
+       "show_state": false,
+       "show_icon": false,
+       "tap_action": {
+        "action": "none"
+       },
+       "grid_options": {
+        "columns": "full"
+       },
+       "styles": {
+        "card": [
          {
-          "width": "100%"
+          "padding": "0"
+         },
+         {
+          "border-radius": "18px"
+         },
+         {
+          "overflow": "hidden"
+         },
+         {
+          "border": "none"
          }
-        ]
-       }
-      },
-      "custom_fields": {
-       "c": "[[[ const M={geel:['🟡 GELE VLAG','#f5c400','#111'],sc:['🚨 SAFETY CAR · GELE VLAGGEN','#f5c400','#111'],vsc:['⚠️ VIRTUAL SAFETY CAR · GELE VLAGGEN','#f5c400','#111'],rood:['🔴 RODE VLAG · RACE STILGELEGD','#e10600','#fff'],groen:['🟢 GROENE VLAG · RACEN!','#00a651','#fff'],finish:['🏁 FINISH','#111','#fff']}; const m=M[entity.state]||['—','#333','#fff']; const test=states['input_select.f1_testvlag']&&states['input_select.f1_testvlag'].state!=='Uit'; const lap=states['sensor.f1_race_lap_count']; const lapTxt=lap&&!isNaN(parseInt(lap.state))?` · ronde ${lap.state}${lap.attributes.total_laps?'/'+lap.attributes.total_laps:''}`:''; const bg=entity.state==='finish'?'repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0/28px 28px':m[1]; const pulse=['rood','sc','vsc','geel'].includes(entity.state); return `<style>@keyframes f1p{0%,100%{opacity:1}50%{opacity:.55}}</style><div style=\"background:${bg};padding:16px 20px;display:flex;align-items:center;justify-content:space-between;${pulse?'animation:f1p 1.4s ease-in-out infinite;':''}\"><span style=\"font-size:22px;font-weight:900;letter-spacing:2px;color:${m[2]};${entity.state==='finish'?'background:#111;padding:4px 12px;border-radius:8px;':''}\">${m[0]}${lapTxt}</span>${test?'<span style=\"font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:999px\">TEST</span>':''}</div>`; ]]]"
-      }
-     }
-    ]
-   },
-   {
-    "type": "grid",
-    "column_span": 3,
-    "cards": [
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst n=h.A('sensor.f1_next_race');\nlet tiles=[];\nif(n.race_name){tiles.push(`<div style=\"min-width:74px;text-align:center;padding:8px 6px;border-radius:12px;background:linear-gradient(180deg,#8b0d14,#3a0508);border:1px solid #e10600\">\n <div style=\"font-size:9px;font-weight:800;letter-spacing:1px\">VOLGENDE</div>\n <img src=\"${n.country_flag_url||h.flag(n.race_name)}\" style=\"width:24px;height:16px;object-fit:cover;border-radius:2px;margin:5px 0 3px\">\n <div style=\"font-size:10px\">${h.short(n.race_name)}</div>\n <div style=\"font-size:10px\" class=\"m\">R${n.round} · ${n.season}</div></div>`);}\n[...h.races].reverse().forEach(r=>{\n const w=r.results.find(x=>x.position==='1')||{driver:{code:'?'},constructor:{}};\n tiles.push(`<div style=\"min-width:74px;text-align:center;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)\">\n <div style=\"font-size:9px\" class=\"m\">R${r.round}</div>\n <img src=\"${h.flag(r.race_name)}\" style=\"width:24px;height:16px;object-fit:cover;border-radius:2px;margin:5px 0 3px\">\n <div style=\"font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px\">${h.short(r.race_name)}</div>\n <div style=\"font-size:11px;font-weight:800;color:${h.tc(w.constructor.constructorId)}\">${w.driver.code}</div></div>`);\n});\nreturn h.css+`<div class=\"t\">Kalender ${h.ds.length?h.A('sensor.f1_driver_standings').season:''} · winnaars</div>\n<div style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px\">${tiles.join('')}</div>`;\n ]]]"
-      },
-      "grid_options": {
-       "columns": "full"
-      }
-     }
-    ]
-   },
-   {
-    "type": "grid",
-    "column_span": 3,
-    "visibility": [
-     {
-      "condition": "state",
-      "entity": "sensor.f1_session_status",
-      "state": [
-       "pre",
-       "live",
-       "suspended",
-       "break"
-      ]
-     }
-    ],
-    "cards": [
-     {
-      "type": "heading",
-      "heading": "Live sessie",
-      "icon": "mdi:access-point",
-      "heading_style": "subtitle"
-     },
-     {
-      "type": "custom:f1-sensor-card",
-      "title": "Live",
-      "version": 3,
-      "columns": 2,
-      "layout": "stack",
-      "grid_options": {
-       "columns": "full"
-      },
-      "appearance": {
-       "mode": "dark",
-       "style": "f1",
-       "surface": "style",
-       "team_colors": true,
-       "flags": true,
-       "logos": true,
-       "show_header": true
-      },
-      "modules": [
-       {
-        "type": "timing"
+        ],
+        "grid": [
+         {
+          "grid-template-areas": "\"c\""
+         }
+        ],
+        "custom_fields": {
+         "c": [
+          {
+           "width": "100%"
+          }
+         ]
+        }
        },
-       {
-        "type": "race_control"
+       "custom_fields": {
+        "c": "[[[ const M={geel:['🟡 GELE VLAG','#f5c400','#111'],sc:['🚨 SAFETY CAR · GELE VLAGGEN','#f5c400','#111'],vsc:['⚠️ VIRTUAL SAFETY CAR · GELE VLAGGEN','#f5c400','#111'],rood:['🔴 RODE VLAG · RACE STILGELEGD','#e10600','#fff'],groen:['🟢 GROENE VLAG · RACEN!','#00a651','#fff'],finish:['🏁 FINISH','#111','#fff']}; const m=M[entity.state]||['—','#333','#fff']; const test=states['input_select.f1_testvlag']&&states['input_select.f1_testvlag'].state!=='Uit'; const lap=states['sensor.f1_race_lap_count']; const lapTxt=lap&&!isNaN(parseInt(lap.state))?` · ronde ${lap.state}${lap.attributes.total_laps?'/'+lap.attributes.total_laps:''}`:''; const bg=entity.state==='finish'?'repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0/28px 28px':m[1]; const pulse=['rood','sc','vsc','geel'].includes(entity.state); return `<style>@keyframes f1p{0%,100%{opacity:1}50%{opacity:.55}}</style><div style=\"background:${bg};padding:16px 20px;display:flex;align-items:center;justify-content:space-between;${pulse?'animation:f1p 1.4s ease-in-out infinite;':''}\"><span style=\"font-size:22px;font-weight:900;letter-spacing:2px;color:${m[2]};${entity.state==='finish'?'background:#111;padding:4px 12px;border-radius:8px;':''}\">${m[0]}${lapTxt}</span>${test?'<span style=\"font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;padding:4px 10px;border-radius:999px\">TEST</span>':''}</div>`; ]]]"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "column_span": 3,
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "sensor.f1_session_status",
+       "state": [
+        "pre",
+        "live",
+        "suspended",
+        "break"
+       ]
+      }
+     ],
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Live sessie",
+       "icon": "mdi:access-point",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "custom:f1-sensor-card",
+       "title": "Live",
+       "version": 3,
+       "columns": 2,
+       "layout": "stack",
+       "grid_options": {
+        "columns": "full"
        },
-       {
-        "type": "strategy"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "type": "grid",
-    "cards": [
-     {
-      "type": "heading",
-      "heading": "Race",
-      "icon": "mdi:flag-checkered",
-      "heading_style": "subtitle"
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_next_race",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst a=h.A('sensor.f1_next_race');\nif(!a.race_name) return h.css+'<div class=\"t\">Volgende race</div>Geen data';\nconst S=[['first_practice_start','VT1'],['second_practice_start','VT2'],['third_practice_start','VT3'],['sprint_qualifying_start','Sprintkwali'],['sprint_start','Sprint'],['qualifying_start','Kwalificatie'],['race_start','Race']];\nconst now=Date.now();\nlet nxt=null;\nS.forEach(([k,l])=>{if(a[k]){const t=new Date(a[k]).getTime(); if(t+7200000>now && (!nxt||t<nxt.t)) nxt={l,t};}});\nlet cd='—';\nif(nxt){const d=nxt.t-now; if(d<=0) cd='<span style=\"color:#ff2d2d\">● LIVE</span>'; else {const D=Math.floor(d/864e5),U=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4); cd=(D?D+'d ':'')+U+'u '+M+'m';}}\nconst fmt=(v)=>new Date(v).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});\nconst rows=S.filter(([k])=>a[k]).map(([k,l])=>{const past=new Date(a[k]).getTime()+7200000<now;const isN=nxt&&nxt.l===l;\n return `<div class=\"r\" style=\"padding:7px 10px;border-radius:10px;margin-top:6px;${isN?'background:rgba(225,6,0,.18);border:1px solid rgba(225,6,0,.6)':'background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)'};${past?'opacity:.4;text-decoration:line-through':''}\"><span class=\"b\">${l}</span><span>${fmt(a[k])}</span></div>`}).join('');\nconst est=a.race_start_estimated?' <span class=\"m\">(verwacht)</span>':'';\nreturn h.css+`<div class=\"r\"><div class=\"t\" style=\"margin:0\">Ronde ${a.round} · ${a.season}</div><span class=\"pill\" style=\"background:#e10600\">VOLGENDE RACE</span></div>\n<div style=\"display:flex;align-items:center;gap:10px;margin:10px 0 2px\"><img src=\"${a.country_flag_url}\" style=\"width:34px;height:22px;object-fit:cover;border-radius:3px\">\n<div><div style=\"font-size:22px;font-weight:800;line-height:1.1\">${a.race_name.replace('Grand Prix','GP')}</div><div class=\"m\" style=\"font-size:11px\">${a.circuit_name} · ${a.circuit_locality}</div></div></div>\n<div style=\"display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:8px;margin:6px 0\">\n <img src=\"${a.circuit_outline_url}\" style=\"width:100%;max-height:150px;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 0 6px #e10600) drop-shadow(0 0 2px #e10600)\">\n <div><div class=\"t\" style=\"margin:0 0 4px\">Start ${nxt?nxt.l:''}</div><div style=\"font-size:28px;font-weight:900;color:#ff2d2d;line-height:1.05\">${cd}</div>\n <div class=\"m\" style=\"font-size:11px;margin-top:4px\">${a.scheduled_laps?a.scheduled_laps+' ronden':'? ronden'}${est}</div></div></div>\n${rows}\n<div class=\"m\" style=\"font-size:11px;margin-top:8px\">Lokale tijd circuit: ${new Date(a.race_start).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:a.circuit_timezone||'UTC'})}</div>`;\n ]]]"
-      },
-      "grid_options": {
-       "columns": "full"
-      },
-      "triggers_update": "all"
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst a=h.A('sensor.f1_next_race');\nconst st=(states['sensor.f1_session_status']||{}).state;\nreturn h.css+`<div class=\"t\">Live sessie</div><div style=\"font-size:16px;font-weight:800\">Geen sessie bezig</div>\n<div class=\"m\" style=\"font-size:11px;margin-top:4px\">Volgende: ${a.race_name||'—'}${st?' · status: '+st:''}</div>\n<div class=\"m\" style=\"font-size:11px;margin-top:6px\">Tijdens een sessie verschijnen hier live timing, vlaggen, safety car, top 3 en race control. Na afloop wordt de telemetrie automatisch uit de database gewist.</div>`;\n ]]]"
-      },
-      "grid_options": {
-       "columns": "full"
-      },
-      "visibility": [
-       {
-        "condition": "state",
-        "entity": "sensor.f1_session_status",
-        "state_not": [
-         "pre",
-         "live",
-         "suspended",
-         "break"
-        ]
-       }
-      ],
-      "triggers_update": [
-       "sensor.f1_session_status"
-      ]
-     },
-     {
-      "type": "tile",
-      "entity": "switch.f1_no_spoiler_mode",
-      "name": "Geen spoilers",
-      "icon": "mdi:eye-off",
-      "grid_options": {
-       "columns": "full"
-      },
-      "features": [
-       {
-        "type": "toggle"
-       }
-      ]
-     },
-     {
-      "type": "tile",
-      "entity": "script.start_f1tv_shield",
-      "name": "F1TV op Shield",
-      "icon": "mdi:television-play",
-      "grid_options": {
-       "columns": "full"
-      },
-      "tap_action": {
-       "action": "perform-action",
-       "perform_action": "script.start_f1tv_shield"
+       "appearance": {
+        "mode": "dark",
+        "style": "f1",
+        "surface": "style",
+        "team_colors": true,
+        "flags": true,
+        "logos": true,
+        "show_header": true
+       },
+       "modules": [
+        {
+         "type": "timing"
+        },
+        {
+         "type": "race_control"
+        },
+        {
+         "type": "strategy"
+        }
+       ]
       }
-     },
-     {
-      "type": "tile",
-      "entity": "input_select.f1_testvlag",
-      "name": "Testvlag (dashboard testen)",
-      "icon": "mdi:flag-variant",
-      "grid_options": {
-       "columns": "full"
+     ]
+    },
+    {
+     "type": "grid",
+     "column_span": 3,
+     "visibility": [
+      {
+       "condition": "state",
+       "entity": "sensor.f1_session_status",
+       "state": [
+        "pre",
+        "live",
+        "suspended",
+        "break"
+       ]
+      }
+     ],
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Live analyse",
+       "icon": "mdi:access-point",
+       "heading_style": "subtitle"
       },
-      "features_position": "bottom",
-      "features": [
-       {
-        "type": "select-options"
+      {
+       "type": "custom:f1-track-map-card",
+       "title": "Baankaart",
+       "entry_id": "auto",
+       "lap_count_entity": "sensor.f1_race_lap_count",
+       "driver_positions_entity": "sensor.f1_driver_positions",
+       "track_status_entity": "sensor.f1_track_status",
+       "grid_options": {
+        "columns": 12
        }
-      ]
-     },
-     {
-      "type": "tile",
-      "entity": "script.f1_testronde",
-      "name": "Testronde afspelen (±90 s)",
-      "icon": "mdi:flag-checkered",
-      "grid_options": {
-       "columns": "full"
       },
-      "tap_action": {
-       "action": "perform-action",
-       "perform_action": "script.turn_on",
-       "target": {
-        "entity_id": "script.f1_testronde"
+      {
+       "type": "custom:f1-pitstop-overview-card",
+       "title": "Banden & pitstops",
+       "drivers_entity": "sensor.f1_driver_list",
+       "positions_entity": "sensor.f1_driver_positions",
+       "tyres_entity": "sensor.f1_current_tyres",
+       "pitstops_entity": "sensor.f1_pitstops",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "custom:f1-investigations-card",
+       "title": "Onderzoeken & straffen",
+       "investigations_entity": "sensor.f1_investigations",
+       "drivers_entity": "sensor.f1_driver_list",
+       "positions_entity": "sensor.f1_driver_positions",
+       "grid_options": {
+        "columns": 12
+       }
+      },
+      {
+       "type": "custom:f1-track-limits-card",
+       "title": "Track limits",
+       "track_limits_entity": "sensor.f1_track_limits",
+       "drivers_entity": "sensor.f1_driver_list",
+       "positions_entity": "sensor.f1_driver_positions",
+       "grid_options": {
+        "columns": 12
        }
       }
-     }
-    ]
-   },
-   {
-    "type": "grid",
-    "cards": [
-     {
-      "type": "heading",
-      "heading": "Wereldkampioenschap",
-      "icon": "mdi:trophy",
-      "heading_style": "subtitle"
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst d=h.ds; if(d.length<3) return h.css+'<div class=\"t\">Wereldkampioenschap</div>Geen stand';\nconst total=parseInt((states['sensor.f1_current_season']||{}).state)||0;\nconst left=Math.max(total-h.races.length,0);\nconst maxPts=left*25;\nconst lead=parseFloat(d[0].points)-parseFloat(d[1].points);\nconst col=(i,hgt)=>{const x=d[i];const c=h.dc(x.Driver.code);\n return `<div style=\"flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end\">\n <div style=\"width:54px;height:54px;border-radius:50%;border:2px solid ${c};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;background:rgba(0,0,0,.35);margin-bottom:6px;box-shadow:0 0 14px ${c}66\">${x.Driver.permanentNumber||x.Driver.code}</div>\n <div style=\"width:100%;height:${hgt}px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,${c},${c}55);display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 3px rgba(0,0,0,.6)\">\n <div style=\"font-size:24px;font-weight:900\">${i+1}</div><div style=\"font-size:11px;font-weight:800;text-transform:uppercase\">${x.Driver.familyName}</div><div style=\"font-size:11px\">${x.points} pnt</div></div></div>`;};\nconst msg = left===0 ? `🏆 <b>${d[0].Driver.givenName} ${d[0].Driver.familyName}</b> is wereldkampioen! Voorsprong ${lead} pnt.`\n : (lead>maxPts ? `🏆 <b>${d[0].Driver.familyName}</b> is wereldkampioen! Nog ${left} races, max ${maxPts} pnt te verdienen.`\n : `${d[0].Driver.familyName} leidt met ${lead} pnt · nog ${left} races (max ${maxPts} pnt).`);\nreturn h.css+`<div class=\"t\">Wereldkampioenschap ${h.A('sensor.f1_driver_standings').season||''}</div>\n<div style=\"display:flex;gap:8px;align-items:flex-end;height:200px\">${col(1,95)}${col(0,125)}${col(2,80)}</div>\n<div style=\"margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,200,0,.08);border:1px solid rgba(255,200,0,.35);font-size:12px\">${msg}</div>`;\n ]]]"
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Sessie",
+       "icon": "mdi:flag-checkered",
+       "heading_style": "subtitle"
       },
-      "grid_options": {
-       "columns": "full"
-      }
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst top=h.ds.slice(0,6).map(x=>x.Driver.code);\nif(!h.races.length||!top.length) return h.css+'<div class=\"t\">Titelstrijd</div>Geen data';\nconst W=340,H=200,P=28;\nconst series=top.map(c=>{let s=0;const pts=[[0,0]];h.races.forEach((r,i)=>{const x=r.results.find(e=>e.driver.code===c);s+=x?parseFloat(x.points)||0:0;pts.push([i+1,s]);});return {c,pts,last:s};});\nconst max=Math.max(...series.map(s=>s.last))||1;const n=h.races.length;\nconst X=i=>P+(W-P-24)*i/n, Y=v=>H-18-(H-30)*v/max;\nlet grid='';[0,.25,.5,.75,1].forEach(f=>{const y=Y(max*f);grid+=`<line x1=\"${P}\" x2=\"${W-24}\" y1=\"${y}\" y2=\"${y}\" stroke=\"rgba(255,255,255,.07)\"/><text x=\"${P-4}\" y=\"${y+3}\" fill=\"rgba(255,255,255,.4)\" font-size=\"8\" text-anchor=\"end\">${Math.round(max*f)}</text>`;});\nconst lines=series.slice().reverse().map(s=>{const col=h.dc(s.c);const d=s.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');const l=s.pts[s.pts.length-1];\n return `<polyline points=\"${d}\" fill=\"none\" stroke=\"${col}\" stroke-width=\"2.2\" stroke-linejoin=\"round\" opacity=\".95\" style=\"filter:drop-shadow(0 0 3px ${col}88)\"/><circle cx=\"${X(l[0])}\" cy=\"${Y(l[1])}\" r=\"3\" fill=\"${col}\"/><text x=\"${X(l[0])+5}\" y=\"${Y(l[1])+3}\" fill=\"${col}\" font-size=\"8\" font-weight=\"700\">${s.c}</text>`;}).join('');\nconst legend=series.map(s=>`<span class=\"pill\" style=\"border:1px solid ${h.dc(s.c)};color:#fff;background:${h.dc(s.c)}22\">${s.c} ${s.last}</span>`).join(' ');\nreturn h.css+`<div class=\"t\">Titelstrijd · GP-punten per ronde</div>\n<svg viewBox=\"0 0 ${W} ${H}\" style=\"width:100%;height:auto\">${grid}${lines}\n<text x=\"${P}\" y=\"${H-4}\" fill=\"rgba(255,255,255,.4)\" font-size=\"8\">R1</text><text x=\"${W-24}\" y=\"${H-4}\" fill=\"rgba(255,255,255,.4)\" font-size=\"8\" text-anchor=\"end\">R${n}</text></svg>\n<div style=\"display:flex;flex-wrap:wrap;gap:6px;margin-top:6px\">${legend}</div>\n<div class=\"m\" style=\"font-size:10px;margin-top:6px\">Zonder sprintpunten</div>`;\n ]]]"
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_next_race",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst a=h.A('sensor.f1_next_race');\nif(!a.race_name) return h.css+'<div class=\"t\">Volgende race</div>Geen data';\nconst S=[['first_practice_start','VT1'],['second_practice_start','VT2'],['third_practice_start','VT3'],['sprint_qualifying_start','Sprintkwali'],['sprint_start','Sprint'],['qualifying_start','Kwalificatie'],['race_start','Race']];\nconst now=Date.now();\nlet nxt=null;\nS.forEach(([k,l])=>{if(a[k]){const t=new Date(a[k]).getTime(); if(t+7200000>now && (!nxt||t<nxt.t)) nxt={l,t};}});\nlet cd='—';\nif(nxt){const d=nxt.t-now; if(d<=0) cd='<span style=\"color:#ff2d2d\">● LIVE</span>'; else {const D=Math.floor(d/864e5),U=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4); cd=(D?D+'d ':'')+U+'u '+M+'m';}}\nconst fmt=(v)=>new Date(v).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});\nconst rows=S.filter(([k])=>a[k]).map(([k,l])=>{const past=new Date(a[k]).getTime()+7200000<now;const isN=nxt&&nxt.l===l;\n return `<div class=\"r\" style=\"padding:7px 10px;border-radius:10px;margin-top:6px;${isN?'background:rgba(225,6,0,.18);border:1px solid rgba(225,6,0,.6)':'background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)'};${past?'opacity:.4;text-decoration:line-through':''}\"><span class=\"b\">${l}</span><span>${fmt(a[k])}</span></div>`}).join('');\nconst est=a.race_start_estimated?' <span class=\"m\">(verwacht)</span>':'';\nreturn h.css+`<div class=\"r\"><div class=\"t\" style=\"margin:0\">Ronde ${a.round} · ${a.season}</div><span class=\"pill\" style=\"background:#e10600\">VOLGENDE RACE</span></div>\n<div style=\"display:flex;align-items:center;gap:10px;margin:10px 0 2px\"><img src=\"${a.country_flag_url}\" style=\"width:34px;height:22px;object-fit:cover;border-radius:3px\">\n<div><div style=\"font-size:22px;font-weight:800;line-height:1.1\">${a.race_name.replace('Grand Prix','GP')}</div><div class=\"m\" style=\"font-size:11px\">${a.circuit_name} · ${a.circuit_locality}</div></div></div>\n<div style=\"display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:8px;margin:6px 0\">\n <img src=\"${a.circuit_outline_url}\" style=\"width:100%;max-height:150px;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 0 6px #e10600) drop-shadow(0 0 2px #e10600)\">\n <div><div class=\"t\" style=\"margin:0 0 4px\">Start ${nxt?nxt.l:''}</div><div style=\"font-size:28px;font-weight:900;color:#ff2d2d;line-height:1.05\">${cd}</div>\n <div class=\"m\" style=\"font-size:11px;margin-top:4px\">${a.scheduled_laps?a.scheduled_laps+' ronden':'? ronden'}${est}</div></div></div>\n${rows}\n<div class=\"m\" style=\"font-size:11px;margin-top:8px\">Lokale tijd circuit: ${new Date(a.race_start).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:a.circuit_timezone||'UTC'})}</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       },
+       "triggers_update": "all"
       },
-      "grid_options": {
-       "columns": "full"
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst a=h.A('sensor.f1_next_race');\nconst st=(states['sensor.f1_session_status']||{}).state;\nreturn h.css+`<div class=\"t\">Live sessie</div><div style=\"font-size:16px;font-weight:800\">Geen sessie bezig</div>\n<div class=\"m\" style=\"font-size:11px;margin-top:4px\">Volgende: ${a.race_name||'—'}${st?' · status: '+st:''}</div>\n<div class=\"m\" style=\"font-size:11px;margin-top:6px\">Tijdens een sessie verschijnen hier live timing, vlaggen, safety car, top 3 en race control. Na afloop wordt de telemetrie automatisch uit de database gewist.</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       },
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.f1_session_status",
+         "state_not": [
+          "pre",
+          "live",
+          "suspended",
+          "break"
+         ]
+        }
+       ],
+       "triggers_update": [
+        "sensor.f1_session_status"
+       ]
       }
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst d=h.ds;const lead=d.length?parseFloat(d[0].points):0;\nconst rows=d.map((x,i)=>{const c=h.dc(x.Driver.code);const fav=x.Driver.nationality==='Dutch';\n const w=parseInt(x.wins);const gap=i?'-'+(lead-parseFloat(x.points)):'pnt';\n return `<div style=\"display:grid;grid-template-columns:22px 4px 1fr auto;gap:10px;align-items:center;padding:8px 10px;margin-top:5px;border-radius:10px;\n ${fav?'background:linear-gradient(90deg,rgba(255,140,0,.28),rgba(255,140,0,.06));border:1px solid rgba(255,160,0,.7)':'background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)'}\">\n <span class=\"b\" style=\"text-align:center;${i<3?'color:'+['#ffd34d','#e6e6e6','#e0904d'][i]:''}\">${x.position}</span>\n <span style=\"height:26px;border-radius:2px;background:${c}\"></span>\n <div><div class=\"b\">${x.Driver.givenName.split(' ')[0]} ${x.Driver.familyName.toUpperCase()}${fav?' <img src=\"https://flagcdn.com/w40/nl.png\" style=\"width:16px;height:11px;vertical-align:middle;border-radius:2px;margin-left:4px\">':''}</div><div class=\"m\" style=\"font-size:10px\">${(x.Constructors[0]||{}).name||''}${w?' · '+w+' '+(w===1?'zege':'zeges'):''}</div></div>\n <div style=\"text-align:right\"><div class=\"b\" style=\"font-size:15px\">${x.points}</div><div class=\"m\" style=\"font-size:9px\">${gap}</div></div></div>`;}).join('');\nreturn h.css+`<div class=\"t\">Coureurs · ${d.length}</div>${rows}`;\n ]]]"
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Weer",
+       "icon": "mdi:weather-partly-cloudy",
+       "heading_style": "subtitle"
       },
-      "grid_options": {
-       "columns": "full"
+      {
+       "type": "custom:f1-weather-card",
+       "weather_entity": "sensor.f1_weather",
+       "track_weather_entity": "sensor.f1_track_weather",
+       "next_race_entity": "sensor.f1_next_race",
+       "session_status_entity": "sensor.f1_session_status",
+       "prefer_live_weather": true,
+       "show_header": true,
+       "grid_options": {
+        "columns": "full"
+       }
       }
-     }
-    ]
-   },
-   {
-    "type": "grid",
-    "cards": [
-     {
-      "type": "heading",
-      "heading": "Seizoen in cijfers",
-      "icon": "mdi:chart-bar",
-      "heading_style": "subtitle"
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst agg={};const get=c=>agg[c]=agg[c]||{w:0,p:0,pole:0,sum:0,n:0,dnf:0};\nh.races.forEach(r=>r.results.forEach(x=>{const s=get(x.driver.code);const pos=parseInt(x.position);\n if(pos===1)s.w++; if(pos<=3)s.p++; if(x.grid==='1')s.pole++;\n if(x.status==='Retired'||x.status==='Did not start'||x.status==='Disqualified')s.dnf++; else {s.sum+=pos;s.n++;}}));\nconst name=c=>{const d=h.ds.find(x=>x.Driver.code===c);return d?d.Driver.familyName:c;};\nconst top3=(f,asc,fmt)=>Object.entries(agg).filter(([c,s])=>asc?s.n>=Math.max(3,h.races.length/2):f(s)>0).sort((a,b)=>asc?f(a[1])-f(b[1]):f(b[1])-f(a[1])).slice(0,3)\n .map(([c,s],i)=>`<div class=\"r\" style=\"border-left:3px solid ${h.dc(c)};padding-left:8px;margin-top:${i?4:6}px;${i?'font-size:12px':'font-size:15px;font-weight:800'}\"><span>${name(c)}</span><span class=\"b\">${fmt?fmt(f(s)):f(s)}</span></div>`).join('');\nconst box=(ic,t,body)=>`<div class=\"box\"><div class=\"t\" style=\"margin:0\">${ic} ${t}</div>${body}</div>`;\nreturn h.css+`<div class=\"t\">Seizoen ${h.A('sensor.f1_driver_standings').season||''} · ${h.races.length} races</div>\n<div class=\"g2\">${box('🏆','Zeges',top3(s=>s.w))}${box('🍾','Podiums',top3(s=>s.p))}${box('⏱️','Poles',top3(s=>s.pole))}${box('🎯','Gem. finish',top3(s=>s.n?s.sum/s.n:99,true,v=>'P'+v.toFixed(1)))}</div>\n<div style=\"margin-top:8px\">${box('💥','Uitvalbeurten',top3(s=>s.dnf))}</div>`;\n ]]]"
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Testen",
+       "icon": "mdi:flask-outline",
+       "heading_style": "subtitle"
       },
-      "grid_options": {
-       "columns": "full"
-      }
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst byTeam={};\nh.races.forEach(r=>{const t={};r.results.forEach(x=>{(t[x.constructor.constructorId]=t[x.constructor.constructorId]||[]).push(x);});\n Object.entries(t).forEach(([id,xs])=>{if(xs.length<2)return;const T=byTeam[id]=byTeam[id]||{cnt:{},h2h:{}};\n  xs.forEach(x=>T.cnt[x.driver.code]=(T.cnt[x.driver.code]||0)+1);\n  const [a,b]=xs.slice(0,2);const pa=parseInt(a.position),pb=parseInt(b.position);\n  const k=[a.driver.code,b.driver.code].sort().join('|');T.h2h[k]=T.h2h[k]||{};const w=pa<pb?a.driver.code:b.driver.code;T.h2h[k][w]=(T.h2h[k][w]||0)+1;});});\nconst order=h.cs.map(c=>c.Constructor.constructorId);\nconst rows=Object.entries(byTeam).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([id,T])=>{\n const k=Object.entries(T.h2h).sort((a,b)=>Object.values(b[1]).reduce((s,v)=>s+v,0)-Object.values(a[1]).reduce((s,v)=>s+v,0))[0];if(!k)return '';\n let [a,b]=k[0].split('|');const wa=k[1][a]||0,wb=k[1][b]||0;if(wb>wa){[a,b]=[b,a];}\n const A=k[1][a]||0,B=k[1][b]||0,pct=A+B?A/(A+B)*100:50,c=h.tc(id);\n return `<div style=\"display:grid;grid-template-columns:34px 1fr 34px;gap:8px;align-items:center;margin-top:6px;font-size:11px\">\n <span class=\"b\">${a}</span><div style=\"display:flex;height:16px;border-radius:4px;overflow:hidden;background:${c}44\">\n <div style=\"width:${pct}%;background:${c};font-size:10px;font-weight:800;padding-left:4px;color:#000c;line-height:16px\">${A}</div>\n <div style=\"flex:1;text-align:right;padding-right:4px;font-size:10px;line-height:16px\">${B}</div></div><span class=\"b\" style=\"text-align:right\">${b}</span></div>`;}).join('');\nreturn h.css+`<div class=\"t\">Teamgenoten · wie finisht vaker voor</div>${rows}`;\n ]]]"
+      {
+       "type": "tile",
+       "entity": "input_select.f1_testvlag",
+       "name": "Testvlag (dashboard testen)",
+       "icon": "mdi:flag-variant",
+       "grid_options": {
+        "columns": "full"
+       },
+       "features_position": "bottom",
+       "features": [
+        {
+         "type": "select-options"
+        }
+       ]
       },
-      "grid_options": {
-       "columns": "full"
-      }
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst c=h.cs;const max=c.length?parseFloat(c[0].points)||1:1;\nconst rows=c.map(x=>{const col=h.tc(x.Constructor.constructorId);const p=parseFloat(x.points);\n return `<div style=\"margin-top:8px\"><div class=\"r\" style=\"font-size:12px\"><span class=\"b\">${x.position}. ${x.Constructor.name}</span><span class=\"b\">${x.points}</span></div>\n <div style=\"height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:4px\"><div style=\"height:6px;border-radius:3px;width:${Math.max(p/max*100,1)}%;background:${col};box-shadow:0 0 8px ${col}88\"></div></div></div>`;}).join('');\nreturn h.css+`<div class=\"t\">Constructeurs</div>${rows}`;\n ]]]"
+      {
+       "type": "tile",
+       "entity": "script.f1_testronde",
+       "name": "Testronde afspelen (±90 s)",
+       "icon": "mdi:flag-checkered",
+       "grid_options": {
+        "columns": "full"
+       },
+       "tap_action": {
+        "action": "perform-action",
+        "perform_action": "script.turn_on",
+        "target": {
+         "entity_id": "script.f1_testronde"
+        }
+       }
       },
-      "grid_options": {
-       "columns": "full"
+      {
+       "type": "tile",
+       "entity": "switch.f1_no_spoiler_mode",
+       "name": "Geen spoilers",
+       "icon": "mdi:eye-off",
+       "grid_options": {
+        "columns": "full"
+       },
+       "features": [
+        {
+         "type": "toggle"
+        }
+       ]
       }
-     },
-     {
-      "type": "custom:button-card",
-      "template": "f1",
-      "entity": "sensor.f1_season_results",
-      "custom_fields": {
-       "c": "[[[ const h=variables.h; \nconst a=h.A('sensor.f1_last_race_results');const res=a.results||[];\nif(!res.length) return h.css+'<div class=\"t\">Laatste race</div>Geen data';\nconst p=i=>res[i];const col=(i,hgt)=>{const x=p(i);const c=h.tc(x.constructor.constructorId);\n return `<div style=\"flex:1;text-align:center\"><div class=\"b\" style=\"font-size:14px\">${x.driver.code}</div><div class=\"m\" style=\"font-size:9px;margin-bottom:4px\">${x.constructor.name}</div>\n <div style=\"height:${hgt}px;border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,${c},${c}66);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900\">${i+1}</div></div>`;};\nconst rest=res.slice(3,10).map(x=>`<div class=\"r\" style=\"font-size:12px;margin-top:5px\"><span style=\"display:flex;gap:8px;align-items:center\"><span class=\"m\" style=\"width:16px\">${x.position}</span><span style=\"width:3px;height:14px;background:${h.tc(x.constructor.constructorId)}\"></span>${x.driver.familyName}</span><span class=\"m\">${x.time||x.status}</span></div>`).join('');\nreturn h.css+`<div class=\"t\">Laatste race · ${(a.race_name||'').replace('Grand Prix','GP')}</div>\n<div style=\"display:flex;gap:8px;align-items:flex-end\">${col(1,62)}${col(0,82)}${col(2,48)}</div>\n<div style=\"margin-top:8px\">${rest}</div>`;\n ]]]"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stand & analyse",
+   "path": "f1-stand",
+   "icon": "mdi:chart-bar",
+   "type": "sections",
+   "max_columns": 3,
+   "theme": "Frosted Glass Dark Lite",
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Stand",
+       "icon": "mdi:podium",
+       "heading_style": "subtitle"
       },
-      "grid_options": {
-       "columns": "full"
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst d=h.ds;const lead=d.length?parseFloat(d[0].points):0;\nconst rows=d.map((x,i)=>{const c=h.dc(x.Driver.code);const fav=x.Driver.nationality==='Dutch';\n const w=parseInt(x.wins);const gap=i?'-'+(lead-parseFloat(x.points)):'pnt';\n return `<div style=\"display:grid;grid-template-columns:22px 4px 1fr auto;gap:10px;align-items:center;padding:8px 10px;margin-top:5px;border-radius:10px;\n ${fav?'background:linear-gradient(90deg,rgba(255,140,0,.28),rgba(255,140,0,.06));border:1px solid rgba(255,160,0,.7)':'background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)'}\">\n <span class=\"b\" style=\"text-align:center;${i<3?'color:'+['#ffd34d','#e6e6e6','#e0904d'][i]:''}\">${x.position}</span>\n <span style=\"height:26px;border-radius:2px;background:${c}\"></span>\n <div><div class=\"b\">${x.Driver.givenName.split(' ')[0]} ${x.Driver.familyName.toUpperCase()}${fav?' <img src=\"https://flagcdn.com/w40/nl.png\" style=\"width:16px;height:11px;vertical-align:middle;border-radius:2px;margin-left:4px\">':''}</div><div class=\"m\" style=\"font-size:10px\">${(x.Constructors[0]||{}).name||''}${w?' · '+w+' '+(w===1?'zege':'zeges'):''}</div></div>\n <div style=\"text-align:right\"><div class=\"b\" style=\"font-size:15px\">${x.points}</div><div class=\"m\" style=\"font-size:9px\">${gap}</div></div></div>`;}).join('');\nreturn h.css+`<div class=\"t\">Coureurs · ${d.length}</div>${rows}`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst c=h.cs;const max=c.length?parseFloat(c[0].points)||1:1;\nconst rows=c.map(x=>{const col=h.tc(x.Constructor.constructorId);const p=parseFloat(x.points);\n return `<div style=\"margin-top:8px\"><div class=\"r\" style=\"font-size:12px\"><span class=\"b\">${x.position}. ${x.Constructor.name}</span><span class=\"b\">${x.points}</span></div>\n <div style=\"height:6px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:4px\"><div style=\"height:6px;border-radius:3px;width:${Math.max(p/max*100,1)}%;background:${col};box-shadow:0 0 8px ${col}88\"></div></div></div>`;}).join('');\nreturn h.css+`<div class=\"t\">Constructeurs</div>${rows}`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
       }
-     }
-    ]
-   }
-  ]
- },
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Verloop",
+       "icon": "mdi:chart-line",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst top=h.ds.slice(0,6).map(x=>x.Driver.code);\nif(!h.races.length||!top.length) return h.css+'<div class=\"t\">Titelstrijd</div>Geen data';\nconst W=340,H=200,P=28;\nconst DP=(h.A('sensor.f1_championship_driver_points_progression').drivers)||{};const series=top.map(c=>{const cp=(DP[c]&&DP[c].cumulative_points)||null;let s=0;const pts=[[0,0]];h.races.forEach((r,i)=>{if(cp){s=cp[i]!=null?cp[i]:s}else{const x=r.results.find(e=>e.driver.code===c);s+=x?parseFloat(x.points)||0:0;}pts.push([i+1,s]);});return {c,pts,last:s};});\nconst max=Math.max(...series.map(s=>s.last))||1;const n=h.races.length;\nconst X=i=>P+(W-P-24)*i/n, Y=v=>H-18-(H-30)*v/max;\nlet grid='';[0,.25,.5,.75,1].forEach(f=>{const y=Y(max*f);grid+=`<line x1=\"${P}\" x2=\"${W-24}\" y1=\"${y}\" y2=\"${y}\" stroke=\"rgba(255,255,255,.07)\"/><text x=\"${P-4}\" y=\"${y+3}\" fill=\"rgba(255,255,255,.4)\" font-size=\"8\" text-anchor=\"end\">${Math.round(max*f)}</text>`;});\nconst lines=series.slice().reverse().map(s=>{const col=h.dc(s.c);const d=s.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');const l=s.pts[s.pts.length-1];\n return `<polyline points=\"${d}\" fill=\"none\" stroke=\"${col}\" stroke-width=\"2.2\" stroke-linejoin=\"round\" opacity=\".95\" style=\"filter:drop-shadow(0 0 3px ${col}88)\"/><circle cx=\"${X(l[0])}\" cy=\"${Y(l[1])}\" r=\"3\" fill=\"${col}\"/><text x=\"${X(l[0])+5}\" y=\"${Y(l[1])+3}\" fill=\"${col}\" font-size=\"8\" font-weight=\"700\">${s.c}</text>`;}).join('');\nconst legend=series.map(s=>`<span class=\"pill\" style=\"border:1px solid ${h.dc(s.c)};color:#fff;background:${h.dc(s.c)}22\">${s.c} ${s.last}</span>`).join(' ');\nreturn h.css+`<div class=\"t\">Titelstrijd · punten per ronde</div>\n<svg viewBox=\"0 0 ${W} ${H}\" style=\"width:100%;height:auto\">${grid}${lines}\n<text x=\"${P}\" y=\"${H-4}\" fill=\"rgba(255,255,255,.4)\" font-size=\"8\">R1</text><text x=\"${W-24}\" y=\"${H-4}\" fill=\"rgba(255,255,255,.4)\" font-size=\"8\" text-anchor=\"end\">R${n}</text></svg>\n<div style=\"display:flex;flex-wrap:wrap;gap:6px;margin-top:6px\">${legend}</div>\n<div class=\"m\" style=\"font-size:10px;margin-top:6px\">Inclusief sprintpunten</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "custom:f1-season-progression-card",
+       "title": "Constructeurs · punten per ronde",
+       "mode": "constructors",
+       "entity": "sensor.f1_championship_constructor_points_progression",
+       "calendar_entity": "sensor.f1_current_season",
+       "driver_list_entity": "sensor.f1_driver_list",
+       "theme_mode": "dark",
+       "show_header": true,
+       "show_legend": true,
+       "show_legend_points": true,
+       "show_points": true,
+       "show_round_labels": true,
+       "show_future_rounds": false,
+       "legend_position": "bottom",
+       "chart_height": 320,
+       "top_limit": 0,
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "custom:f1-lap-position-progression-card",
+       "title": "Positieverloop per ronde",
+       "entity": "sensor.f1_race_f1_lap_position_progression",
+       "drivers_entity": "sensor.f1_driver_list",
+       "no_spoiler_entity": "switch.f1_no_spoiler_mode",
+       "theme_mode": "dark",
+       "show_header": true,
+       "show_session_selector": true,
+       "show_points": true,
+       "show_round_labels": true,
+       "chart_height": 420,
+       "top_limit": 0,
+       "team_logo_style": "color",
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Seizoen in cijfers",
+       "icon": "mdi:chart-bar",
+       "heading_style": "subtitle"
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst agg={};const get=c=>agg[c]=agg[c]||{w:0,p:0,pole:0,sum:0,n:0,dnf:0};\nh.races.forEach(r=>r.results.forEach(x=>{const s=get(x.driver.code);const pos=parseInt(x.position);\n if(pos===1)s.w++; if(pos<=3)s.p++; if(x.grid==='1')s.pole++;\n if(x.status==='Retired'||x.status==='Did not start'||x.status==='Disqualified')s.dnf++; else {s.sum+=pos;s.n++;}}));\nconst name=c=>{const d=h.ds.find(x=>x.Driver.code===c);return d?d.Driver.familyName:c;};\nconst top3=(f,asc,fmt)=>Object.entries(agg).filter(([c,s])=>asc?s.n>=Math.max(3,h.races.length/2):f(s)>0).sort((a,b)=>asc?f(a[1])-f(b[1]):f(b[1])-f(a[1])).slice(0,3)\n .map(([c,s],i)=>`<div class=\"r\" style=\"border-left:3px solid ${h.dc(c)};padding-left:8px;margin-top:${i?4:6}px;${i?'font-size:12px':'font-size:15px;font-weight:800'}\"><span>${name(c)}</span><span class=\"b\">${fmt?fmt(f(s)):f(s)}</span></div>`).join('');\nconst box=(ic,t,body)=>`<div class=\"box\"><div class=\"t\" style=\"margin:0\">${ic} ${t}</div>${body}</div>`;\nreturn h.css+`<div class=\"t\">Seizoen ${h.A('sensor.f1_driver_standings').season||''} · ${h.races.length} races</div>\n<div class=\"g2\">${box('🏆','Zeges',top3(s=>s.w))}${box('🍾','Podiums',top3(s=>s.p))}${box('⏱️','Poles',top3(s=>s.pole))}${box('🎯','Gem. finish',top3(s=>s.n?s.sum/s.n:99,true,v=>'P'+v.toFixed(1)))}</div>\n<div style=\"margin-top:8px\">${box('💥','Uitvalbeurten',top3(s=>s.dnf))}</div>`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; \nconst byTeam={};\nh.races.forEach(r=>{const t={};r.results.forEach(x=>{(t[x.constructor.constructorId]=t[x.constructor.constructorId]||[]).push(x);});\n Object.entries(t).forEach(([id,xs])=>{if(xs.length<2)return;const T=byTeam[id]=byTeam[id]||{cnt:{},h2h:{}};\n  xs.forEach(x=>T.cnt[x.driver.code]=(T.cnt[x.driver.code]||0)+1);\n  const [a,b]=xs.slice(0,2);const pa=parseInt(a.position),pb=parseInt(b.position);\n  const k=[a.driver.code,b.driver.code].sort().join('|');T.h2h[k]=T.h2h[k]||{};const w=pa<pb?a.driver.code:b.driver.code;T.h2h[k][w]=(T.h2h[k][w]||0)+1;});});\nconst order=h.cs.map(c=>c.Constructor.constructorId);\nconst rows=Object.entries(byTeam).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(([id,T])=>{\n const k=Object.entries(T.h2h).sort((a,b)=>Object.values(b[1]).reduce((s,v)=>s+v,0)-Object.values(a[1]).reduce((s,v)=>s+v,0))[0];if(!k)return '';\n let [a,b]=k[0].split('|');const wa=k[1][a]||0,wb=k[1][b]||0;if(wb>wa){[a,b]=[b,a];}\n const A=k[1][a]||0,B=k[1][b]||0,pct=A+B?A/(A+B)*100:50,c=h.tc(id);\n return `<div style=\"display:grid;grid-template-columns:34px 1fr 34px;gap:8px;align-items:center;margin-top:6px;font-size:11px\">\n <span class=\"b\">${a}</span><div style=\"display:flex;height:16px;border-radius:4px;overflow:hidden;background:${c}44\">\n <div style=\"width:${pct}%;background:${c};font-size:10px;font-weight:800;padding-left:4px;color:#000c;line-height:16px\">${A}</div>\n <div style=\"flex:1;text-align:right;padding-right:4px;font-size:10px;line-height:16px\">${B}</div></div><span class=\"b\" style=\"text-align:right\">${b}</span></div>`;}).join('');\nreturn h.css+`<div class=\"t\">Teamgenoten · wie finisht vaker voor</div>${rows}`;\n ]]]"
+       },
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "custom:button-card",
+       "template": "f1",
+       "entity": "sensor.f1_season_results",
+       "grid_options": {
+        "columns": "full"
+       },
+       "custom_fields": {
+        "c": "[[[ const h=variables.h; const sp=(h.A('sensor.f1_race_sprintrace_resultaten').races)||[];\nif(!sp.length) return h.css+'<div class=\"t\">Sprints</div>Geen sprints';\nconst TC={Mercedes:'mercedes',Ferrari:'ferrari','Red Bull':'red_bull',McLaren:'mclaren'}; const col=(x)=>h.dc(x.driver.code);\nconst rows=sp.map(r=>{const top=r.results.slice(0,3); return `<div class=\"box\" style=\"margin-top:6px;padding:8px 10px\"><div class=\"r\"><span style=\"display:flex;align-items:center;gap:8px\"><img src=\"${h.flag(r.race_name)}\" style=\"width:22px;height:15px;border-radius:2px;object-fit:cover\"><span class=\"b\">${h.short(r.race_name)}</span></span><span style=\"display:flex;gap:6px\">${top.map((x,i)=>`<span class=\"pill\" style=\"background:${col(x)}${i?'55':''};color:#fff;border:1px solid ${col(x)}\">${i+1}. ${x.driver.code}</span>`).join('')}</span></div></div>`;}).join('');\nconst pts={}; sp.forEach(r=>r.results.forEach(x=>{pts[x.driver.code]=(pts[x.driver.code]||0)+parseFloat(x.points||0)}));\nconst top=Object.entries(pts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`<div class=\"r\" style=\"border-left:3px solid ${h.dc(k)};padding-left:8px;margin-top:4px;font-size:12px\"><span>${k}</span><span class=\"b\">${v} pnt</span></div>`).join('');\nreturn h.css+`<div class=\"t\">Sprints ${h.A('sensor.f1_driver_standings').season||''} · ${sp.length} races</div>${rows}<div class=\"t\" style=\"margin:12px 0 4px\">Meeste sprintpunten</div>${top}`; ]]]"
+       }
+      },
+      {
+       "type": "custom:f1-fia-documents-card",
+       "entity": "sensor.f1_officials_fia_beslissingen",
+       "last_race_entity": "sensor.f1_last_race_results",
+       "display_mode": "list",
+       "visible_rows": 8,
+       "show_fia_logo": true,
+       "show_race_context": true,
+       "show_pdf_icon": true,
+       "show_document_coloring": true,
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
  "button_card_templates": {
   "f1": {
    "show_name": false,
