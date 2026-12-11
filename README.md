@@ -36,6 +36,8 @@ Gebouwd op de [F1 Sensor](https://github.com/Nicxe/f1_sensor)-integratie van Nic
 ### Live tijdens een sessie
 Het live-blok verschijnt alleen als `sensor.f1_session_status` op `pre`, `live`, `suspended` of `break` staat. Het gebruikt de officiële `custom:f1-sensor-card` met de modules **timing**, **race control** en **strategie**.
 
+![Live timing met groene vlag](images/live-timing-groen.jpg)
+
 ![Live timing met safety car](images/live-timing-safety-car.jpg)
 
 ![Race control](images/race-control.jpg)
