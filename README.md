@@ -35,8 +35,6 @@ Het dashboard bestaat uit **drie tabs**:
 | **Favoriete coureur** | Zeges, podiums, poles, gemiddelde finish, de laatste 6 races en het duel met de teamgenoot (standaard Verstappen, aan te passen via `const code='VER'`) |
 | **Laatste race** | Podium plus P4 t/m P10 met tijdsverschillen |
 
-![Dashboard-overzicht](images/dashboard-overzicht.jpg)
-
 ### 📊 Stand & analyse
 | | |
 |---|---|
